@@ -8,5 +8,18 @@
     "background": {
         "type": "module",
         "service_worker": "js/background.js"
-    }
+    },
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "blocked.html"
+            ],
+            "matches": [
+                "<all_urls>"
+            ]
+        }
+    ]
 }

@@ -6,7 +6,10 @@ const BLOCKED_DOMAINS = [
 function createRule(domain: string, idx: number): chrome.declarativeNetRequest.Rule {
     return {
         id: idx + 1,
-        action: { type: "block" },
+        action: {
+            type: "redirect",
+            redirect: { extensionPath: `/blocked.html?site=${domain}` }
+        },
         condition: {
             requestDomains: [domain],
             resourceTypes: ["main_frame"]
