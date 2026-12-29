@@ -1,7 +1,7 @@
 import { redeemKey } from "./key-store.js";
 import { addUnlock, getDomains, getUnlocks, saveUnlocks } from "./storage.js";
 
-const UNLOCK_DURATION = 1 * 60 * 1000; // 5 minutes
+const UNLOCK_DURATION = 1 * 60 * 1000; // 1 minute
 
 function createRule(domain: string, idx: number): chrome.declarativeNetRequest.Rule {
     return {
@@ -43,7 +43,7 @@ async function syncRules() {
     });
 }
 
-export async function unlock(domain: string, key: string): Promise<string | null> {
+async function unlock(domain: string, key: string): Promise<string | null> {
     if (!(await getDomains()).includes(domain))
         return null;
 

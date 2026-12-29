@@ -37,14 +37,13 @@ form.addEventListener("submit", async (event) => {
 
 const createKeyButton = document.getElementById("create-key-button") as HTMLButtonElement;
 const keyOutput = document.getElementById("create-key-output") as HTMLElement;
-const keyError = document.getElementById("error-create-key") as HTMLElement
 
 createKeyButton.addEventListener("click", async () => {
     try {
         const key = await createFirstKey();
-        keyOutput.textContent = `Your key is: ${key}. Please save it somewhere safe.`;
+        keyOutput.textContent = `Your key is: ${key}. Send it to your friend to unlock the site later.`;
     }
     catch (e) {
-        keyError.textContent = e instanceof Error ? e.message : "An error occurred while creating the key.";
+        keyOutput.textContent = e instanceof Error ? e.message : "An error occurred while creating the key.";
     }
 });
