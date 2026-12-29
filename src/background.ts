@@ -1,7 +1,7 @@
 import { redeemKey } from "./key-store.js";
 import { addUnlock, getDomains, getUnlocks, saveUnlocks } from "./storage.js";
 
-const UNLOCK_DURATION = 1 * 60 * 1000; // 1 minute
+const UNLOCK_DURATION = 0.1 * 60 * 1000; // 1 minute
 
 function createRule(domain: string, idx: number): chrome.declarativeNetRequest.Rule {
     return {
@@ -56,9 +56,24 @@ async function unlock(domain: string, key: string): Promise<string | null> {
     return newKey;
 }
 
+async function reloadTabs(domain: string) {
+    console.log(`Reloading tabs for domain: ${domain}`);
+    const tabs = await chrome.tabs.query({ url: `*://*.${domain}/*` });
+    for(const tab of tabs) {
+        if(tab.id) {
+            await chrome.tabs.reload(tab.id);
+        }
+    }
+}
+
 chrome.runtime.onInstalled.addListener(syncRules);
 chrome.runtime.onStartup.addListener(syncRules);
-chrome.alarms.onAlarm.addListener(syncRules);
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+    await syncRules();
+    await reloadTabs(alarm.name.replace("unlock-", ""));
+    console.log(`Unlock for expired, reloading tabs.`);
+});
 
 chrome.storage.local.onChanged.addListener(async (changes) => {
     if (changes.domains) await syncRules();
