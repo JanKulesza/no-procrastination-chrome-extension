@@ -12,3 +12,17 @@ export async function addDomain(domain: string): Promise<void> {
 
     await chrome.storage.local.set({ domains: [...domains, domain] });
 }
+
+export async function getUnlocks(): Promise<Record<string, number>> {
+    const {unlocks} = await chrome.storage.local.get<{unlocks?: Record<string, number>}>("unlocks");
+    return unlocks ?? {};
+}
+
+export async function saveUnlocks(unlocks: Record<string, number>): Promise<void> {
+  await chrome.storage.local.set({ unlocks });
+}
+
+export async function addUnlock(domain: string, until: number): Promise<void> {
+    const unlocks = await getUnlocks();
+    await saveUnlocks({ ...unlocks, [domain]: until });
+}

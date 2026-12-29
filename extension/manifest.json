@@ -4,7 +4,8 @@
     "version": "0.1.0",
     "permissions": [
         "declarativeNetRequest",
-        "storage"
+        "storage",
+        "alarms"
     ],
     "background": {
         "type": "module",

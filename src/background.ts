@@ -1,4 +1,7 @@
-import { getDomains } from "./storage.js";
+import { redeemKey } from "./key-store.js";
+import { addUnlock, getDomains, getUnlocks, saveUnlocks } from "./storage.js";
+
+const UNLOCK_DURATION = 1 * 60 * 1000; // 5 minutes
 
 function createRule(domain: string, idx: number): chrome.declarativeNetRequest.Rule {
     return {
@@ -14,21 +17,55 @@ function createRule(domain: string, idx: number): chrome.declarativeNetRequest.R
     };
 }
 
-async function syncRules(domains: string[]): Promise<void> {
-    const removeRuleIds = (await chrome.declarativeNetRequest.getDynamicRules()).map(rule => rule.id);
+async function syncRules() {
+    const domains = await getDomains();
+    const unlocks = await getUnlocks();
+    const now = Date.now();
+
+    const active = Object.fromEntries(
+        Object.entries(unlocks).filter(([, until]) => until > now)
+    );
+    await saveUnlocks(active);
+
+    for (const [domain, until] of Object.entries(active)) {
+        await chrome.alarms.create(`unlock-${domain}`, { when: until });
+    }
+
+    const blocked = domains
+        .filter((domain) => !(domain in active))
+        .map(createRule);
 
     await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds,
-        addRules: domains.map(createRule)
+        removeRuleIds:
+            (await chrome.declarativeNetRequest.getDynamicRules())
+                .map(rule => rule.id),
+        addRules: blocked
     });
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
-    await syncRules(await getDomains());
-});
+export async function unlock(domain: string, key: string): Promise<string | null> {
+    if (!(await getDomains()).includes(domain))
+        return null;
+
+    const newKey = await redeemKey(key);
+    if (!newKey)
+        return null;
+
+    await addUnlock(domain, Date.now() + UNLOCK_DURATION);
+    await syncRules();
+    return newKey;
+}
+
+chrome.runtime.onInstalled.addListener(syncRules);
+chrome.runtime.onStartup.addListener(syncRules);
+chrome.alarms.onAlarm.addListener(syncRules);
 
 chrome.storage.local.onChanged.addListener(async (changes) => {
-    if("domains" in changes) {
-        await syncRules(await getDomains());
-    }
-})
+    if (changes.domains) await syncRules();
+});
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message.type !== "unlock") return;
+    unlock(message.domain, message.key).then(sendResponse);
+    return true;
+});
