@@ -3,7 +3,8 @@
     "name": "No Procrastination",
     "version": "0.1.0",
     "permissions": [
-        "declarativeNetRequest"
+        "declarativeNetRequest",
+        "storage"
     ],
     "background": {
         "type": "module",
@@ -12,10 +13,12 @@
     "host_permissions": [
         "<all_urls>"
     ],
+    "options_page": "options.html",
     "web_accessible_resources": [
         {
             "resources": [
-                "blocked.html"
+                "blocked.html",
+                "options.html"
             ],
             "matches": [
                 "<all_urls>"

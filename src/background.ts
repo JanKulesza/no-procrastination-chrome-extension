@@ -1,7 +1,4 @@
-const BLOCKED_DOMAINS = [
-    "facebook.com",
-    "twitter.com"
-];
+import { getDomains } from "./storage.js";
 
 function createRule(domain: string, idx: number): chrome.declarativeNetRequest.Rule {
     return {
@@ -27,5 +24,11 @@ async function syncRules(domains: string[]): Promise<void> {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
-    await syncRules(BLOCKED_DOMAINS);
+    await syncRules(await getDomains());
 });
+
+chrome.storage.local.onChanged.addListener(async (changes) => {
+    if("domains" in changes) {
+        await syncRules(await getDomains());
+    }
+})
