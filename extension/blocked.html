@@ -3,16 +3,23 @@
 
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Blocked</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body>
-  <h1>This site is blocked</h1>
-  <p id="site"></p>
-  <input id="key-input" placeholder="Enter key to unlock" />
-  <button id="unlock-button">Unlock</button>
-  <p id="unlock-output"></p>
-  <a href="" id="unlock-link"></a>
+<body class="blocked">
+  <main>
+    <h1>This site is blocked</h1>
+    <p id="site"></p>
+    <div class="unlock">
+      <label class="visually-hidden" for="key-input">Access key</label>
+      <input id="key-input" placeholder="Enter key to unlock" autocomplete="off" spellcheck="false" />
+      <button id="unlock-button" type="button">Unlock</button>
+    </div>
+    <p id="unlock-output" role="status"></p>
+    <a href="" id="unlock-link"></a>
+  </main>
   <script type="module" src="js/blocked.js"></script>
 </body>
 

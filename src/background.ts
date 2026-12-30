@@ -57,7 +57,6 @@ async function unlock(domain: string, key: string): Promise<string | null> {
 }
 
 async function reloadTabs(domain: string) {
-    console.log(`Reloading tabs for domain: ${domain}`);
     const tabs = await chrome.tabs.query({ url: `*://*.${domain}/*` });
     for(const tab of tabs) {
         if(tab.id) {
@@ -72,7 +71,6 @@ chrome.runtime.onStartup.addListener(syncRules);
 chrome.alarms.onAlarm.addListener(async (alarm) => {
     await syncRules();
     await reloadTabs(alarm.name.replace("unlock-", ""));
-    console.log(`Unlock for expired, reloading tabs.`);
 });
 
 chrome.storage.local.onChanged.addListener(async (changes) => {

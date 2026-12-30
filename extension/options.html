@@ -2,21 +2,32 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <title>Blocked</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blocked sites</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body>
-    <h1>Blocked sites</h1>
-    <form id="add-form">
-        <input id="domain-input" placeholder="example.com" />
+<body class="settings">
+  <main>
+    <section>
+      <h1>Blocked sites</h1>
+      <form id="add-form">
+        <label class="visually-hidden" for="domain-input">Site to block</label>
+        <input id="domain-input" placeholder="example.com" autocomplete="off" spellcheck="false" />
         <button type="submit">Add</button>
-    </form>
-    <p id="error-add-form"></p>
-    <button id="create-key-button">Create a key</button>
-    <p id="create-key-output"></p>
-    <ul id="domain-list"></ul>
-    <script type="module" src="js/options.js"></script>
+      </form>
+      <p id="error-add-form" role="alert"></p>
+      <ul id="domain-list"></ul>
+    </section>
+    <section class="key">
+      <h2>Access key</h2>
+      <p class="hint">Give it to a friend. You'll have to ask them for it to open a blocked site.</p>
+      <button id="create-key-button" type="button">Create a key</button>
+      <p id="create-key-output" role="status"></p>
+    </section>
+  </main>
+  <script type="module" src="js/options.js"></script>
 </body>
 
 </html>

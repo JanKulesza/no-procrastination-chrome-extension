@@ -33,7 +33,8 @@ unlockButton.addEventListener("click", async () => {
         outputParagraph.textContent = "Invalid key.";
         return;
     }
-
+    document.querySelector("h1")!.textContent = "This site is open";
+    paragraph.textContent = "";
     outputParagraph.textContent = `Site unlocked successfully! Your new key: ${newKey} send it to your friend to unlock the site later.`;
     link.textContent = "Click here to continue to the site.";
     link.href = `https://${site}`;
