@@ -70,7 +70,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 :is(button, a):focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 
 /* Messages take no space until the script fills them in */
-p:empty { display: none; }
+p:empty, [hidden] { display: none !important; }
 
 .visually-hidden {
   position: absolute;
@@ -132,7 +132,9 @@ p:empty { display: none; }
 .key h2 { font-size: 17px; font-weight: 600; }
 .key .hint { grid-column: 1; font-size: 14px; line-height: 1.43; color: var(--secondary); }
 .key button { grid-column: 2; grid-row: 1 / span 2; }
-#create-key-output {
+#removal-form { grid-column: 1 / -1; display: flex; gap: 10px; margin-top: 14px; }
+#removal-form input { flex: 1; background: var(--bg); }
+#removal-output, #create-key-output {
   grid-column: 1 / -1;
   margin-top: 14px;
   padding-top: 16px;
@@ -145,6 +147,9 @@ p:empty { display: none; }
   .unlock input { flex: none; }
   .key { grid-template-columns: minmax(0, 1fr); }
   .key button { grid-column: 1; grid-row: auto; margin-top: 14px; }
+  #removal-form { flex-direction: column; }
+  #removal-form input { flex: none; }
+  #removal-form button { margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

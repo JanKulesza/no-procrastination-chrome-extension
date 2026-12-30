@@ -1,14 +1,30 @@
 import { normalizeDomain } from "./domains.js";
-import { createFirstKey } from "./key-store.js";
-import { addDomain, getDomains } from "./storage.js";
+import { createFirstKey, redeemKey } from "./key-store.js";
+import { addDomain, getDomains, removeDomain } from "./storage.js";
 
-async function renderDomains() {
-    const domainList = document.getElementById("domain-list") as HTMLUListElement;
+// Resets to false when the page is reloaded
+let removalEnabled = false;
+
+const domainList = document.getElementById("domain-list") as HTMLUListElement;
+
+async function renderDomains(): Promise<void> {
     const domains = await getDomains();
-    const items = domains.map(domain => {
-        const li = document.createElement("li");
-        li.textContent = domain;
-        return li;
+
+    const items = domains.map((domain) => {
+        const item = document.createElement("li");
+        item.textContent = domain;
+
+        if (removalEnabled) {
+            const button = document.createElement("button");
+            button.textContent = "Remove";
+            button.addEventListener("click", async () => {
+                await removeDomain(domain);
+                await renderDomains();
+            });
+            item.append(button);
+        }
+
+        return item;
     });
 
     domainList.replaceChildren(...items);
@@ -16,34 +32,58 @@ async function renderDomains() {
 
 renderDomains();
 
-const form = document.getElementById("add-form") as HTMLFormElement;
+// Add a site
 
-form.addEventListener("submit", async (event) => {
+const addForm = document.getElementById("add-form") as HTMLFormElement;
+const domainInput = document.getElementById("domain-input") as HTMLInputElement;
+const addError = document.getElementById("error-add-form") as HTMLElement;
+
+addForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const error = document.getElementById("error-add-form") as HTMLElement;
-    error.textContent = "";
-    const input = document.getElementById("domain-input") as HTMLInputElement;
-    const normalizedDomain = normalizeDomain(input.value);
+    addError.textContent = "";
 
-    if (!normalizedDomain) {
-        error.textContent = "Please enter a valid domain.";
+    const domain = normalizeDomain(domainInput.value);
+    if (!domain) {
+        addError.textContent = "Please enter a valid domain.";
         return;
     }
 
-    await addDomain(normalizedDomain);
-    input.value = "";
+    await addDomain(domain);
+    domainInput.value = "";
     await renderDomains();
 });
 
+// Enable removal with the access key
+
+const removalForm = document.getElementById("removal-form") as HTMLFormElement;
+const removalInput = document.getElementById("removal-key-input") as HTMLInputElement;
+const removalOutput = document.getElementById("removal-output") as HTMLElement;
+
+removalForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const newKey = await redeemKey(removalInput.value);
+    if (!newKey) {
+        removalOutput.textContent = "Invalid key.";
+        return;
+    }
+
+    removalEnabled = true;
+    removalForm.hidden = true;
+    removalOutput.textContent = `Removal enabled. Send this new key to a friend, it won't be shown again: ${newKey}`;
+    await renderDomains();
+});
+
+// Create the first key
+
 const createKeyButton = document.getElementById("create-key-button") as HTMLButtonElement;
-const keyOutput = document.getElementById("create-key-output") as HTMLElement;
+const createKeyOutput = document.getElementById("create-key-output") as HTMLElement;
 
 createKeyButton.addEventListener("click", async () => {
     try {
         const key = await createFirstKey();
-        keyOutput.textContent = `Your key is: ${key}. Send it to your friend to unlock the site later.`;
-    }
-    catch (e) {
-        keyOutput.textContent = e instanceof Error ? e.message : "An error occurred while creating the key.";
+        createKeyOutput.textContent = `Send this key to a friend, it won't be shown again: ${key}`;
+    } catch {
+        createKeyOutput.textContent = "A key has already been created.";
     }
 });

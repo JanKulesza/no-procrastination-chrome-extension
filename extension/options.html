@@ -21,6 +21,16 @@
       <ul id="domain-list"></ul>
     </section>
     <section class="key">
+      <h2>Remove sites</h2>
+      <p class="hint">Use your access key to remove sites from the list.</p>
+      <form id="removal-form">
+        <label class="visually-hidden" for="removal-key-input">Access key</label>
+        <input id="removal-key-input" placeholder="Enter key" autocomplete="off" spellcheck="false" />
+        <button id="enable-removal-button" type="submit">Enable removal</button>
+      </form>
+      <p id="removal-output" role="status"></p>
+    </section>
+    <section class="key">
       <h2>Access key</h2>
       <p class="hint">Give it to a friend. You'll have to ask them for it to open a blocked site.</p>
       <button id="create-key-button" type="button">Create a key</button>

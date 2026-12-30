@@ -1,7 +1,7 @@
 import { redeemKey } from "./key-store.js";
-import { addUnlock, getDomains, getUnlocks, saveUnlocks } from "./storage.js";
+import { addUnlock, getDomains, getUnlocks, removeDomain, saveUnlocks } from "./storage.js";
 
-const UNLOCK_DURATION = 0.1 * 60 * 1000; // 1 minute
+const UNLOCK_DURATION = 30 * 60 * 1000; // 30 minutes
 
 function createRule(domain: string, idx: number): chrome.declarativeNetRequest.Rule {
     return {
@@ -56,10 +56,22 @@ async function unlock(domain: string, key: string): Promise<string | null> {
     return newKey;
 }
 
+async function remove(domain: string, key: string): Promise<string | null> {
+    if (!(await getDomains()).includes(domain))
+        return null;
+
+    const newKey = await redeemKey(key);
+    if (!newKey)
+        return null;
+
+    await removeDomain(domain);
+    return newKey;
+}
+
 async function reloadTabs(domain: string) {
     const tabs = await chrome.tabs.query({ url: `*://*.${domain}/*` });
-    for(const tab of tabs) {
-        if(tab.id) {
+    for (const tab of tabs) {
+        if (tab.id) {
             await chrome.tabs.reload(tab.id);
         }
     }
@@ -78,7 +90,12 @@ chrome.storage.local.onChanged.addListener(async (changes) => {
 });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-    if (message.type !== "unlock") return;
-    unlock(message.domain, message.key).then(sendResponse);
-    return true;
+    if (message.type === "unlock") {
+        unlock(message.domain, message.key).then(sendResponse);
+        return true;
+    }
+    if (message.type === "remove") {
+        remove(message.domain, message.key).then(sendResponse);
+        return true;
+    }
 });
